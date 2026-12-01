@@ -193,65 +193,83 @@
   ],
   "newsUrl": "https://communityhub.goodgamestudios.com/newshube4k/",
   "events": {
-    "month": "November 2026",
+    "month": "December 2026",
     "iconBase": "assets/img/event-icons/",
     "items": [
       {
         "name": "Nomad Invasion",
         "emoji": "🌊",
         "icon": "nomadinvasion.webp",
-        "dates": "21–24 Nov · 28 Nov–01 Dec"
+        "dates": "05–08 · 12–15 · 19–22 · 26–29 Dec"
       },
       {
         "name": "Samurai Invasion",
         "emoji": "⚔️",
         "icon": "samuraiinvasion.webp",
-        "dates": "27–28 Nov"
+        "dates": "04–05 · 11–12 · 18–19 · 25–26 Dec"
       },
       {
         "name": "Bloodcrow Invasion",
         "emoji": "🩸",
         "icon": "bloodcrow.webp",
-        "dates": "24–27 Nov"
+        "dates": "08–11 · 22–25 Dec"
+      },
+      {
+        "name": "War of the Realms",
+        "emoji": "⚔️",
+        "icon": "",
+        "dates": "01–04 · 15–18 Dec · 29 Dec–01 Jan"
       },
       {
         "name": "Berimond Kingdom",
         "emoji": "🏰",
         "icon": "berimond.webp",
-        "dates": "24–27 Nov"
+        "dates": "22–25 Dec"
+      },
+      {
+        "name": "Rift Raid",
+        "emoji": "🌀",
+        "icon": "riftraid.webp",
+        "dates": "07–14 Dec"
+      },
+      {
+        "name": "Bladecoast",
+        "emoji": "🗡️",
+        "icon": "bladecoast.webp",
+        "dates": "12–19 Dec"
       },
       {
         "name": "Grand Tournament",
         "emoji": "🏆",
         "icon": "grandtournament.webp",
-        "dates": "23–30 Nov"
+        "dates": "21–28 Dec"
       },
       {
         "name": "Beyond the Horizon",
         "emoji": "🌅",
         "icon": "beyondthehorizon.webp",
-        "dates": "26–30 Nov"
+        "dates": "03–07 · 14–21 Dec"
       },
       {
         "name": "Outer Realms",
         "emoji": "🌌",
         "icon": "outerrealms.webp",
-        "dates": "23–26 Nov · 30 Nov–03 Dec"
+        "dates": "07–10 · 10–14 · 21–24 · 24–28 · 28–31 Dec"
       },
       {
         "name": "Imperial Patronage",
         "emoji": "👑",
         "icon": "patronage.webp",
-        "dates": "17–24 Nov"
+        "dates": "18–25 Dec"
       },
       {
         "name": "Grand Nobility Contest",
         "emoji": "🎖️",
         "icon": "ltpe.webp",
-        "dates": "17 Nov–18 Dec"
+        "dates": "18 Dec–16 Jan"
       }
     ]
   },
-  "newsUpdated": "2026-11-30",
-  "eventsUpdated": "2026-11-30"
+  "newsUpdated": "2026-12-01",
+  "eventsUpdated": "2026-12-01"
 }
