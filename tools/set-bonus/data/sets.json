@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T04:15:36Z",
+  "generated": "2026-12-02T15:22:20Z",
   "sets": [
     {
       "setID": "1063",
@@ -3193,7 +3193,7 @@
         {
           "need": 6,
           "effects": [
-            "+10 army loot capacity in the Jade Desert"
+            "+10% army loot capacity in the Jade Desert"
           ]
         },
         {
@@ -3281,7 +3281,7 @@
         {
           "need": 6,
           "effects": [
-            "+20 army loot capacity in the Jade Desert"
+            "+20% army loot capacity in the Jade Desert"
           ]
         },
         {
@@ -3369,7 +3369,7 @@
         {
           "need": 6,
           "effects": [
-            "+15 army loot capacity in the Jade Desert"
+            "+15% army loot capacity in the Jade Desert"
           ]
         },
         {
