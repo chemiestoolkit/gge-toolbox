@@ -57,7 +57,17 @@
   let nextAt = 0;
   const hooks = { slow: null, resume: null };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  class QuotaError extends Error {}
+  // the tracker's daily castle quota is per internet connection: every device on the same Wi-Fi shares it
+  class QuotaError extends Error {
+    constructor(sec) { super("castle limit"); this.until = new Date(Date.now() + sec * 1000); }
+  }
+  function quotaText(e) {
+    const u = e.until, now = new Date();
+    const days = Math.round((new Date(u.getFullYear(), u.getMonth(), u.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    const when = u.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (days === 1 ? " tomorrow" : days > 1 ? " on " + u.toLocaleDateString() : "");
+    return "gge-tracker allows about 300 castle reads a day per internet connection, and this connection has used today's — every device on the same Wi-Fi shares it. "
+      + "It frees up at about " + when + ", or switch this device to mobile data.";
+  }
   async function slot() {
     const now = Date.now();
     const t = Math.max(now, nextAt);
@@ -82,7 +92,7 @@
       }
       if (r.status === 429 || r.status >= 500) {
         const ra = parseInt(r.headers.get("Retry-After"), 10);
-        if (r.status === 429 && ra > 120) throw new QuotaError(Math.ceil(ra / 3600) + " h");
+        if (r.status === 429 && ra > 120) throw new QuotaError(ra);
         const pause = (isNaN(ra) ? 5 * (attempt + 1) : ra + 1) * 1000;
         nextAt = Math.max(nextAt, Date.now() + pause);
         slowed = true;
@@ -180,7 +190,7 @@
 
   window.HL = {
     DEF, profile, CAP, FORT, KNAMES, KSHORT, TYPES, LIST_TTL, PROF_TTL, TRACK,
-    decoShare, fortShare, toughness, call, pool, QuotaError, hooks, store, scout, remember, lastChange,
+    decoShare, fortShare, toughness, call, pool, QuotaError, quotaText, hooks, store, scout, remember, lastChange,
     redList, nearest, walk,
   };
 })();
