@@ -835,6 +835,6 @@ window.TOOLS = [
     icon: "🔒",
     status: "live",
     url: "tools/vip/",
-    tags: ["leaders", "leaders corner", "vip", "chemie", "members", "search", "analyse", "score", "rankings", "wall break", "rift leaders"],
+    tags: ["leaders", "leaders corner", "vip", "chemie", "members", "search", "analyse", "score", "rankings", "wall break", "hit list", "castle lookup", "war"],
   },
 ];
