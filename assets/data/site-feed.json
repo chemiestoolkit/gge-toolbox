@@ -151,11 +151,6 @@
   ],
   "news": [
     {
-      "date": "1 Dec 2026",
-      "title": "Elementor #14714",
-      "url": "https://communityhub.goodgamestudios.com/2026/12/01/elementor-14714/"
-    },
-    {
       "date": "18 Nov 2026",
       "title": "Black Friday Is on Its Way",
       "url": "https://communityhub.goodgamestudios.com/2026/11/18/black-friday-is-on-its-way/"
@@ -189,6 +184,11 @@
       "date": "11 Nov 2026",
       "title": "Singles Day Deal!",
       "url": "https://communityhub.goodgamestudios.com/2026/11/11/elementor-14471/"
+    },
+    {
+      "date": "29 Oct 2026",
+      "title": "Halloween Gacha Night Rotation",
+      "url": "https://communityhub.goodgamestudios.com/2026/10/29/halloween-gacha-night-rotation/"
     }
   ],
   "newsUrl": "https://communityhub.goodgamestudios.com/newshube4k/",
@@ -270,6 +270,6 @@
       }
     ]
   },
-  "newsUpdated": "2026-12-03",
-  "eventsUpdated": "2026-12-03"
+  "newsUpdated": "2026-12-04",
+  "eventsUpdated": "2026-12-04"
 }

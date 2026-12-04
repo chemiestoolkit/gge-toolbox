@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T20:02:02Z",
+  "generated": "2026-12-04T15:49:17Z",
   "events": [
     {
       "eventID": "139",
@@ -693,7 +693,7 @@
             {
               "rarity": 3,
               "shares": 7100,
-              "name": "Event",
+              "name": "Jade Harvest Hall",
               "type": "Construction",
               "amount": 1
             },
@@ -1007,7 +1007,7 @@
             {
               "rarity": 3,
               "shares": 133300,
-              "name": "Event",
+              "name": "Jade Harvest Hall",
               "type": "Construction",
               "amount": 1
             },
@@ -1769,14 +1769,14 @@
             {
               "rarity": 3,
               "shares": 10000,
-              "name": "Event",
+              "name": "Jade Harvest Hall",
               "type": "Construction",
               "amount": 1
             },
             {
               "rarity": 3,
               "shares": 10000,
-              "name": "Event",
+              "name": "Jade Harvest Hall",
               "type": "Construction",
               "amount": 1
             },
@@ -2613,7 +2613,7 @@
                 {
                   "rarity": 3,
                   "shares": 10000,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
@@ -2936,7 +2936,7 @@
                 {
                   "rarity": 3,
                   "shares": 133300,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
@@ -3637,14 +3637,14 @@
                 {
                   "rarity": 3,
                   "shares": 10000,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
                 {
                   "rarity": 3,
                   "shares": 10000,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
@@ -4523,7 +4523,7 @@
                 {
                   "rarity": 3,
                   "shares": 7100,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
@@ -4839,7 +4839,7 @@
                 {
                   "rarity": 3,
                   "shares": 133300,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
@@ -5603,14 +5603,14 @@
                 {
                   "rarity": 3,
                   "shares": 10000,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
                 {
                   "rarity": 3,
                   "shares": 10000,
-                  "name": "Event",
+                  "name": "Jade Harvest Hall",
                   "type": "Construction",
                   "amount": 1
                 },
