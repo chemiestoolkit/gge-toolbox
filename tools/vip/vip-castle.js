@@ -120,10 +120,38 @@
     return stop;
   }
 
+  // a snapshot of earlier tracker reads built into the locked pages (window.HL_SNAPSHOT): it fills any
+  // gap in this browser's saved scouting, so the pages show castles even when the tracker's limit is used up
+  const SNAP = window.HL_SNAPSHOT || null;
+  const snapOn = () => !!SNAP && SNAP.server === VIP.server();
+  function unpackP(id, a) {
+    const p = { reds: (SNAP.reds && SNAP.reds[id]) || {} };
+    SNAP.k.forEach((k, i) => { p[k] = a[i]; });
+    return p;
+  }
+  function unpackC(a) { const o = {}; SNAP.ck.forEach((k, i) => { o[k] = a[i]; }); return o; }
+  function seed(name, v) {
+    if (!snapOn()) return v;
+    if (name === "prof" || name === "hist") {
+      Object.entries(SNAP.p).forEach(([id, a]) => {
+        if (v[id]) return;
+        const p = a ? unpackP(id, a) : null;
+        if (name === "prof") v[id] = { at: SNAP.at, p: p };
+        else if (p) v[id] = [{ at: SNAP.at, s: snap(p) }];
+      });
+    } else if (name === "lists") {
+      Object.entries(SNAP.lists).forEach(([pid, cs]) => { if (!v[pid]) v[pid] = { at: SNAP.at, cs: cs.map(unpackC) }; });
+      Object.entries(SNAP.me || {}).forEach(([n, cs]) => { if (!v["me:" + n]) v["me:" + n] = { at: SNAP.at, cs: cs.map(unpackC) }; });
+    }
+    return v;
+  }
+  const pidFor = (name) => (snapOn() && SNAP.names ? SNAP.names[String(name).toLowerCase()] : undefined);
+  const snapAt = () => (snapOn() ? new Date(SNAP.at) : null);
+
   function store(name) {
     const key = "hl_" + name + "_" + VIP.server();
     return {
-      get() { try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { return {}; } },
+      get() { let v; try { v = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { v = {}; } return seed(name, v); },
       set(v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* storage full: fine */ } },
     };
   }
@@ -141,6 +169,7 @@
     }
     P[c.id] = { at: Date.now(), p: p };
     if (p) remember(H, c.id, p);
+    team.dirty = true;
     return p;
   }
 
@@ -149,10 +178,10 @@
                  ["def_cy", "courtyard defence", "%"], ["def_wall", "wall", "%"], ["def_gate", "gate", "%"],
                  ["def_moat", "moat", "%"], ["def_wallcap", "wall troop limit", "%"], ["red", "defence decos", ""]];
   function snap(p) { const s = {}; TRACK.forEach(([k]) => { s[k] = Math.round(p[k] || 0); }); return s; }
-  function remember(H, id, p) {
+  function remember(H, id, p, at) {
     const list = H[id] || (H[id] = []);
     const s = snap(p), last = list[list.length - 1];
-    if (!last || TRACK.some(([k]) => last.s[k] !== s[k])) list.push({ at: Date.now(), s: s });
+    if (!last || TRACK.some(([k]) => last.s[k] !== s[k])) list.push({ at: at || Date.now(), s: s });
     if (list.length > HIST_MAX) list.splice(0, list.length - HIST_MAX);
   }
   // the latest change: { since: Date, parts: [{ label, delta, unit }] }, or null
@@ -173,6 +202,140 @@
     return Object.entries(by).sort((a, b) => b[1] - a[1]);
   }
 
+  // ---- team scouting: every leader's tracker reads, shared through Leaders Corner's encrypted JSONBin
+  //      sync (the same key and account Pest Control uses), so each castle is read once for the whole
+  //      team. One record of its own (JSONBin's free plan: 100 KB a record, 10,000 requests in all):
+  //      pulled once per page load, written only after new reads, gzipped and AES-encrypted. ----
+  const TEAM_KEEP = 7 * 24 * 3600 * 1000, TEAM_MAX = 90000;
+  const team = { dirty: false, pulled: 0, bin: null, shared: 0, at: 0, error: "" };
+  const markDirty = () => { team.dirty = true; };
+  const VT = () => window.VIPTrack;
+  const teamOn = () => { const V = VT(); return !!(V && V.cfg.jsonbinKey && V.cfg.accountsBinId && V.hasAcctKey()); };
+  const JB = "https://api.jsonbin.io/v3/b";
+  async function jb(method, url, body, extra) {
+    const r = await fetch(url, { method: method, headers: Object.assign({ "Content-Type": "application/json", "X-Master-Key": VT().cfg.jsonbinKey }, extra || {}),
+                                 body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) throw new Error("team sync HTTP " + r.status);
+    return r.json();
+  }
+  // the scouting record's id lives in the shared accounts record (scoutBinId); the first leader to need it creates it
+  async function teamBin(create) {
+    if (team.bin) return team.bin;
+    const V = VT(), mem = localStorage.getItem("hl_team_bin");
+    if (mem && !create) { team.bin = mem; return mem; }       // saves a request; a write re-checks the shared record
+    const acc = await V.binGet(V.cfg.accountsBinId);
+    let id = acc.scoutBinId || mem || null;
+    if (!id && create) {
+      const made = await jb("POST", JB, { v: 1 }, { "X-Bin-Name": "leaders-corner-scouting", "X-Bin-Private": "true" });
+      id = made && made.metadata && made.metadata.id;
+    }
+    if (id && acc.scoutBinId !== id) {                  // (re)record it next to Pest Control's data, keeping everything else
+      const fresh = await V.binGet(V.cfg.accountsBinId);
+      if (!fresh.scoutBinId) { fresh.scoutBinId = id; await V.binPut(V.cfg.accountsBinId, fresh); }
+      else id = fresh.scoutBinId;
+    }
+    if (id) { team.bin = id; localStorage.setItem("hl_team_bin", id); }
+    return id;
+  }
+  const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function zip(text) {
+    if (typeof CompressionStream === "undefined") return { raw: text };
+    const buf = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+    return { gz: b64(new Uint8Array(buf)) };
+  }
+  async function unzip(o) {
+    if (o.raw != null) return o.raw;
+    return new Response(new Blob([unb64(o.gz)]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+  async function teamRead() {
+    const id = await teamBin(false);
+    if (!id) return {};
+    const rec = (await jb("GET", JB + "/" + id + "/latest")).record || {};
+    if (!rec.enc) return {};
+    return JSON.parse(await unzip(await VT().decryptJSON(rec.enc)));
+  }
+  const PK = () => ["red", "def_wall", "def_gate", "def_moat"].concat(Object.keys(DEF.groups)).sort();
+  const CK = ["kingdomId", "id", "positionX", "positionY", "type", "name", "keepLevel", "wallLevel", "gateLevel", "moatLevel"];
+  function packP(p, k) { return p ? k.map((x) => Math.round((p[x] || 0) * 10) / 10) : 0; }
+  function unpackP2(a, k, reds) { if (!a) return null; const p = { reds: reds || {} }; k.forEach((x, i) => { p[x] = a[i]; }); return p; }
+
+  // bring teammates' newer reads into this browser; returns how many castles came in
+  async function teamPull(force) {
+    if (!teamOn()) return 0;
+    if (!force && Date.now() - team.pulled < 5 * 60 * 1000) return 0;
+    try {
+      const all = await teamRead(), d = all[VIP.server()];
+      team.pulled = Date.now(); team.error = "";
+      if (!d) { team.shared = 0; return 0; }
+      const profs = store("prof"), P = profs.get(), hist = store("hist"), H = hist.get(), lists = store("lists"), L = lists.get();
+      let n = 0;
+      Object.entries(d.p || {}).forEach(([id, [at, a]]) => {
+        if (P[id] && P[id].at >= at) return;
+        const p = unpackP2(a, d.k, (d.reds || {})[id]);
+        P[id] = { at: at, p: p };
+        if (p) remember(H, id, p, at);
+        n++;
+      });
+      Object.entries(d.l || {}).forEach(([key, [at, cs]]) => {
+        if (L[key] && L[key].at >= at) return;
+        L[key] = { at: at, cs: cs.map((a) => { const o = {}; d.ck.forEach((x, i) => { o[x] = a[i]; }); return o; }) };
+      });
+      profs.set(P); hist.set(H); lists.set(L);
+      team.shared = Object.keys(d.p || {}).length; team.at = d.at || 0;
+      return n;
+    } catch (e) { team.error = e.message; return 0; }
+  }
+
+  // share this browser's newer reads with the team (only after new tracker reads)
+  async function teamPush() {
+    if (!teamOn() || !team.dirty) return false;
+    try {
+      await teamBin(true);
+      const all = await teamRead(), srv = VIP.server(), now = Date.now();
+      const old = all[srv] || {};
+      const k = PK(), d = { k: k, ck: CK, p: {}, reds: {}, l: {}, at: now };
+      // teammates' entries first (re-packed in case the key list changed), then ours where newer
+      Object.entries(old.p || {}).forEach(([id, [at, a]]) => {
+        const p = unpackP2(a, old.k, (old.reds || {})[id]);
+        d.p[id] = [at, packP(p, k)];
+        if (p && Object.keys(p.reds).length) d.reds[id] = p.reds;
+      });
+      Object.assign(d.l, old.l || {});
+      Object.entries(store("prof").get()).forEach(([id, e]) => {
+        if (!e || (d.p[id] && d.p[id][0] >= e.at)) return;
+        d.p[id] = [e.at, packP(e.p, k)];
+        if (e.p && e.p.reds && Object.keys(e.p.reds).length) d.reds[id] = e.p.reds; else delete d.reds[id];
+      });
+      Object.entries(store("lists").get()).forEach(([key, e]) => {
+        if (!e || !Array.isArray(e.cs) || (d.l[key] && d.l[key][0] >= e.at)) return;
+        d.l[key] = [e.at, e.cs.map((c) => CK.map((x) => c[x]))];
+      });
+      // keep a week, and stay under JSONBin's record size: drop the oldest first
+      const drop = (pred) => {
+        Object.keys(d.p).forEach((id) => { if (pred(d.p[id][0])) { delete d.p[id]; delete d.reds[id]; } });
+        Object.keys(d.l).forEach((key) => { if (pred(d.l[key][0])) delete d.l[key]; });
+      };
+      drop((at) => now - at > TEAM_KEEP);
+      all[srv] = d;
+      let enc = await VT().encryptJSON(await zip(JSON.stringify(all)));
+      for (let cut = TEAM_KEEP / 2; enc.length > TEAM_MAX && cut > 3600000; cut /= 2) {
+        drop((at) => now - at > cut);
+        enc = await VT().encryptJSON(await zip(JSON.stringify(all)));
+      }
+      await jb("PUT", JB + "/" + team.bin, { v: 1, enc: enc });
+      team.dirty = false; team.shared = Object.keys(d.p).length; team.at = now; team.error = "";
+      return true;
+    } catch (e) { team.error = e.message; return false; }
+  }
+  function teamText() {
+    if (!teamOn()) return "";
+    if (team.error) return "👥 Team scouting: couldn't sync (" + team.error + ") — your own reads still count.";
+    if (!team.pulled && !team.at) return "";
+    return "👥 Team scouting: " + team.shared + " castles shared by Leaders Corner" +
+      (team.at ? " · last shared " + new Date(team.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
+  }
+
   const dist = (a, b) => Math.hypot(a.positionX - b.positionX, a.positionY - b.positionY);
   function nearest(c, mine) {
     let best = null, d = Infinity;
@@ -191,6 +354,6 @@
   window.HL = {
     DEF, profile, CAP, FORT, KNAMES, KSHORT, TYPES, LIST_TTL, PROF_TTL, TRACK,
     decoShare, fortShare, toughness, call, pool, QuotaError, quotaText, hooks, store, scout, remember, lastChange,
-    redList, nearest, walk,
+    redList, nearest, walk, pidFor, snapAt, teamPull, teamPush, teamText, markDirty,
   };
 })();
