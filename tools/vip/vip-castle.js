@@ -169,7 +169,7 @@
     }
     P[c.id] = { at: Date.now(), p: p };
     if (p) remember(H, c.id, p);
-    team.dirty = true;
+    markDirty();
     return p;
   }
 
@@ -208,7 +208,11 @@
   //      pulled once per page load, written only after new reads, gzipped and AES-encrypted. ----
   const TEAM_KEEP = 7 * 24 * 3600 * 1000, TEAM_MAX = 90000;
   const team = { dirty: false, pulled: 0, bin: null, shared: 0, at: 0, error: "" };
-  const markDirty = () => { team.dirty = true; };
+  // "this browser has reads the team hasn't got yet" survives closing the page, so they go up next time
+  const DIRTY = () => "hl_team_dirty_" + VIP.server();
+  const dirtyKept = () => { try { return !!localStorage.getItem(DIRTY()); } catch (e) { return false; } };
+  function markDirty() { team.dirty = true; try { localStorage.setItem(DIRTY(), "1"); } catch (e) { /* fine */ } }
+  function markClean() { team.dirty = false; try { localStorage.removeItem(DIRTY()); } catch (e) { /* fine */ } }
   const VT = () => window.VIPTrack;
   const teamOn = () => { const V = VT(); return !!(V && V.cfg.jsonbinKey && V.cfg.accountsBinId && V.hasAcctKey()); };
   const JB = "https://api.jsonbin.io/v3/b";
@@ -260,14 +264,19 @@
   function packP(p, k) { return p ? k.map((x) => Math.round((p[x] || 0) * 10) / 10) : 0; }
   function unpackP2(a, k, reds) { if (!a) return null; const p = { reds: reds || {} }; k.forEach((x, i) => { p[x] = a[i]; }); return p; }
 
-  // bring teammates' newer reads into this browser; returns how many castles came in
-  async function teamPull(force) {
+  // bring teammates' newer reads into this browser; returns how many castles came in.
+  // One pull at a time: a second caller waits for the one under way instead of racing it.
+  let pullP = null;
+  function teamPull(force) { return pullP || (pullP = pullNow(force).finally(() => { pullP = null; })); }
+  // reads this browser hasn't shared yet (from a scan that was closed halfway)
+  const teamPending = () => teamOn() && dirtyKept();
+  async function pullNow(force) {
     if (!teamOn()) return 0;
     if (!force && Date.now() - team.pulled < 5 * 60 * 1000) return 0;
     try {
       const all = await teamRead(), d = all[VIP.server()];
       team.pulled = Date.now(); team.error = "";
-      if (!d) { team.shared = 0; return 0; }
+      if (!d) { team.shared = 0; if (dirtyKept()) await teamPush(); return 0; }
       const profs = store("prof"), P = profs.get(), hist = store("hist"), H = hist.get(), lists = store("lists"), L = lists.get();
       let n = 0;
       Object.entries(d.p || {}).forEach(([id, [at, a]]) => {
@@ -283,13 +292,19 @@
       });
       profs.set(P); hist.set(H); lists.set(L);
       team.shared = Object.keys(d.p || {}).length; team.at = d.at || 0;
+      if (dirtyKept()) await teamPush();     // reads left over from a scan that was closed halfway
       return n;
     } catch (e) { team.error = e.message; return 0; }
   }
 
   // share this browser's newer reads with the team (only after new tracker reads)
-  async function teamPush() {
-    if (!teamOn() || !team.dirty) return false;
+  // one write at a time; the flag is cleared before the record is read, so a read that lands while
+  // a write is under way stays marked and goes up with the next one
+  let pushQ = Promise.resolve(false);
+  function teamPush() { pushQ = pushQ.then(pushNow, pushNow); return pushQ; }
+  async function pushNow() {
+    if (!teamOn() || !(team.dirty || dirtyKept())) return false;
+    markClean();
     try {
       await teamBin(true);
       const all = await teamRead(), srv = VIP.server(), now = Date.now();
@@ -324,9 +339,9 @@
         enc = await VT().encryptJSON(await zip(JSON.stringify(all)));
       }
       await jb("PUT", JB + "/" + team.bin, { v: 1, enc: enc });
-      team.dirty = false; team.shared = Object.keys(d.p).length; team.at = now; team.error = "";
+      team.shared = Object.keys(d.p).length; team.at = now; team.error = "";
       return true;
-    } catch (e) { team.error = e.message; return false; }
+    } catch (e) { markDirty(); team.error = e.message; return false; }
   }
   function teamText() {
     if (!teamOn()) return "";
@@ -354,6 +369,6 @@
   window.HL = {
     DEF, profile, CAP, FORT, KNAMES, KSHORT, TYPES, LIST_TTL, PROF_TTL, TRACK,
     decoShare, fortShare, toughness, call, pool, QuotaError, quotaText, hooks, store, scout, remember, lastChange,
-    redList, nearest, walk, pidFor, snapAt, teamPull, teamPush, teamText, markDirty,
+    redList, nearest, walk, pidFor, snapAt, teamPull, teamPush, teamText, teamPending, markDirty,
   };
 })();
