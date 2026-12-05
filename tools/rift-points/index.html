@@ -44,8 +44,8 @@
       color: var(--gold); border-bottom-color: var(--border); }
     table.rp tr.is-pick { background: rgba(217,178,90,.14); }
     .rp-dim { color: var(--text-dim); }
-    .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .rp-grid { grid-template-columns: 1fr; } }
+    .rp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; } .rp-grid > * { min-width: 0; }
+    @media (max-width: 900px) { .rp-grid { grid-template-columns: minmax(0, 1fr); } }
     .rp-scroll { overflow-x: auto; }
     h2.rp-h { font-size: 1.05rem; margin: 0 0 2px; }
     p.rp-sub { font-size: .8rem; color: var(--text-dim); margin: 0 0 8px; }

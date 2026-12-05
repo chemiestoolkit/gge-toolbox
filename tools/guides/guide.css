@@ -121,3 +121,9 @@
   margin-top: 8px; font-size: .8rem; color: var(--text-faint);
   font-style: italic; line-height: 1.5;
 }
+
+/* phones: a wide table scrolls sideways inside the guide instead of widening the page */
+@media (max-width: 640px) {
+  .guide-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+  .guide-table th { font-size: .74rem; }
+}

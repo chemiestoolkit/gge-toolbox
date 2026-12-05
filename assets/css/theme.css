@@ -693,3 +693,67 @@ body.dash .topbar .wrap { max-width: 1320px; }
 /* refined card titles (engraved serif, like the Stitch tool browser) */
 .card h3 { font-family: var(--font-display); font-size: 1.14rem; font-weight: 600; letter-spacing: .01em; }
 .section-label { font-size: .92rem; letter-spacing: .12em; }
+
+/* ===========================================================================
+   Full width + phone layout (Dec 2026)
+   Pages use the screen up to 1680px; phones get tighter margins, readable text,
+   finger-sized controls and inputs that don't make iOS zoom in.
+   =========================================================================== */
+:root { --maxw: 1680px; --pad: clamp(12px, 2.4vw, 32px); }
+.wrap { padding: 0 var(--pad); }
+body.dash .topbar .wrap, .app-shell { max-width: 1760px; }
+.app-shell { padding: 0 var(--pad); }
+.tool-head p { max-width: 78ch; }
+.ov-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+img { max-width: 100%; }
+
+@media (max-width: 900px) {
+    .app-shell { padding: 0; }
+}
+
+@media (max-width: 640px) {
+    :root { --pad: 12px; }
+    /* a slightly larger base on phones: every rem-sized label grows with it (.72rem = 12.2px) */
+    html { -webkit-text-size-adjust: 100%; font-size: 17px; }
+    .topbar .wrap { height: 54px; gap: 10px; }
+    .brand { font-size: 1rem; }
+    .tool-head { padding: 16px 0 4px; }
+    .tool-head h1 { font-size: 1.5rem; }
+    .tool-head p { font-size: .95rem; }
+    .panel { padding: 14px 12px; margin: 12px 0; border-radius: 10px; }
+    .panel .panel { padding: 12px 10px; }
+    .card { padding: 14px; }
+    .home-card { padding: 14px; }
+    .hero { padding: 38px 16px 34px; }
+    .section-label { margin: 26px 0 10px; }
+
+    /* inputs: 16px stops iOS zooming on focus; 42px is an easy tap */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+        font-size: 16px !important; min-height: 42px;
+    }
+    button, .btn, .vip-btn, .chip, .ov-sort button { min-height: 40px; }
+    input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+
+    .field-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .field label { font-size: .85rem; }
+    .field .hint { font-size: .78rem; }
+    .results { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .result { padding: 12px; }
+    .result .label { font-size: .75rem; }
+    .result .value { font-size: 1.4rem; }
+
+    table.ov { font-size: .86rem; }
+    table.ov th { padding: 9px 10px; font-size: .72rem; }
+    table.ov td { padding: 9px 10px; }
+    .ov-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ov-card .body { padding: 9px 10px 11px; }
+    .ov-card .title { font-size: .88rem; }
+    .ov-card .stat { font-size: .8rem; }
+    .ov-card .effects .eff { font-size: .76rem; }
+    .ov-bar .search, .search { flex: 1 1 100%; max-width: none; }
+
+    /* any wide table or pre scrolls sideways inside its box instead of widening the page */
+    .table-scroll, .ov-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    pre { overflow-x: auto; }
+    .footer { margin-top: 36px; padding: 22px 0 36px; }
+}
