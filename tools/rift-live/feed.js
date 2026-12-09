@@ -84,7 +84,11 @@
     var text = (msg.embeds || []).map(function (e) { return e.description || ""; }).join("");
     try {
       var data = await inflate(b64(text));
-      return { data: data, age: Math.max(0, (Date.now() + skew) / 1000 - Number(data.at || 0)) };
+      // when Discord stored it, by Discord's own clock: the sending computer's
+      // clock can be minutes out, which made a fresh board look stale
+      var sent = Date.parse(msg.edited_timestamp || msg.timestamp || "") / 1000;
+      var at = isNaN(sent) ? Number(data.at || 0) : sent;
+      return { data: data, age: Math.max(0, (Date.now() + skew) / 1000 - at) };
     } catch (e) {
       return { error: "The board's data couldn't be read.", retry: 10 };
     }
