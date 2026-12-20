@@ -151,6 +151,11 @@
   ],
   "news": [
     {
+      "date": "14 Dec 2026",
+      "title": "The Christmas Gacha Sales Are Coming",
+      "url": "https://communityhub.goodgamestudios.com/2026/12/14/elementor-14898/"
+    },
+    {
       "date": "9 Dec 2026",
       "title": "The Wintertide Market",
       "url": "https://communityhub.goodgamestudios.com/2026/12/09/the-wintertide-market/"
@@ -184,11 +189,6 @@
       "date": "18 Nov 2026",
       "title": "The Grand Market Opens",
       "url": "https://communityhub.goodgamestudios.com/2026/11/18/the-grand-market-opens/"
-    },
-    {
-      "date": "13 Nov 2026",
-      "title": "Something Stirs Beyond the Horizon",
-      "url": "https://communityhub.goodgamestudios.com/2026/11/13/something-stirs-beyond-the-horizon/"
     }
   ],
   "newsUrl": "https://communityhub.goodgamestudios.com/newshube4k/",
@@ -270,6 +270,6 @@
       }
     ]
   },
-  "newsUpdated": "2026-12-19",
-  "eventsUpdated": "2026-12-19"
+  "newsUpdated": "2026-12-20",
+  "eventsUpdated": "2026-12-20"
 }
