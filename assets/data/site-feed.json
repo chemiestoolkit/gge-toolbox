@@ -200,43 +200,31 @@
         "name": "Nomad Invasion",
         "emoji": "🌊",
         "icon": "nomadinvasion.webp",
-        "dates": "05–08 · 12–15 · 19–22 · 26–29 Dec"
+        "dates": "19–22 · 26–29 Dec"
       },
       {
         "name": "Samurai Invasion",
         "emoji": "⚔️",
         "icon": "samuraiinvasion.webp",
-        "dates": "04–05 · 11–12 · 18–19 · 25–26 Dec"
+        "dates": "25–26 Dec"
       },
       {
         "name": "Bloodcrow Invasion",
         "emoji": "🩸",
         "icon": "bloodcrow.webp",
-        "dates": "08–11 · 22–25 Dec"
+        "dates": "22–25 Dec"
       },
       {
         "name": "War of the Realms",
         "emoji": "⚔️",
         "icon": "",
-        "dates": "01–04 · 15–18 Dec · 29 Dec–01 Jan"
+        "dates": "29 Dec–01 Jan"
       },
       {
         "name": "Berimond Kingdom",
         "emoji": "🏰",
         "icon": "berimond.webp",
         "dates": "22–25 Dec"
-      },
-      {
-        "name": "Rift Raid",
-        "emoji": "🌀",
-        "icon": "riftraid.webp",
-        "dates": "07–14 Dec"
-      },
-      {
-        "name": "Bladecoast",
-        "emoji": "🗡️",
-        "icon": "bladecoast.webp",
-        "dates": "12–19 Dec"
       },
       {
         "name": "Grand Tournament",
@@ -248,13 +236,13 @@
         "name": "Beyond the Horizon",
         "emoji": "🌅",
         "icon": "beyondthehorizon.webp",
-        "dates": "03–07 · 14–21 Dec"
+        "dates": "14–21 Dec · 31 Dec–04 Jan"
       },
       {
         "name": "Outer Realms",
         "emoji": "🌌",
         "icon": "outerrealms.webp",
-        "dates": "07–10 · 10–14 · 21–24 · 24–28 · 28–31 Dec"
+        "dates": "21–24 · 24–28 · 28–31 Dec"
       },
       {
         "name": "Imperial Patronage",
@@ -270,6 +258,6 @@
       }
     ]
   },
-  "newsUpdated": "2026-12-20",
-  "eventsUpdated": "2026-12-20"
+  "newsUpdated": "2026-12-21",
+  "eventsUpdated": "2026-12-21"
 }
