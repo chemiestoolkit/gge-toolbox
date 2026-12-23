@@ -151,11 +151,6 @@
   ],
   "news": [
     {
-      "date": "22 Dec 2026",
-      "title": "A Look Back at 2026",
-      "url": "https://communityhub.goodgamestudios.com/2026/12/22/a-look-back-at-2026/"
-    },
-    {
       "date": "14 Dec 2026",
       "title": "The Christmas Gacha Sales Are Coming",
       "url": "https://communityhub.goodgamestudios.com/2026/12/14/elementor-14898/"
@@ -189,6 +184,11 @@
       "date": "18 Nov 2026",
       "title": "Black Friday Is on Its Way",
       "url": "https://communityhub.goodgamestudios.com/2026/11/18/black-friday-is-on-its-way/"
+    },
+    {
+      "date": "18 Nov 2026",
+      "title": "The Grand Market Opens",
+      "url": "https://communityhub.goodgamestudios.com/2026/11/18/the-grand-market-opens/"
     }
   ],
   "newsUrl": "https://communityhub.goodgamestudios.com/newshube4k/",
